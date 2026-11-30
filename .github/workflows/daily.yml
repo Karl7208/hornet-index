@@ -8,7 +8,9 @@ on:
     - cron: '47 20 * * *'      # 05:47 KST
     - cron: '17 22 * * *'      # 07:17 KST
     - cron: '47 23 * * *'      # 08:47 KST
-    - cron: '17 2 * * *'       # 11:17 KST — 마지막: 지점이 적어도 계산
+    - cron: '17 2 * * *'       # 11:17 KST — 지점이 적어도 계산
+    - cron: '17 5 * * *'       # 14:17 KST — 기상청 API가 오전 내내 막힌 날의 예비 (이미 됐으면 몇 초 만에 끝)
+    - cron: '47 8 * * *'       # 17:47 KST — 예비 2
   workflow_dispatch:
     inputs:
       date:
@@ -52,7 +54,7 @@ jobs:
             python run_daily.py --date "${{ github.event.inputs.date }}" --allow-partial
           elif [ "${{ github.event_name }}" != "schedule" ]; then
             python run_daily.py --allow-partial            # 손으로 실행: 다시 계산·배포
-          elif [ "${{ github.event.schedule }}" != "17 2 * * *" ]; then
+          elif [ "${{ github.event.schedule }}" != "17 2 * * *" ] && [ "${{ github.event.schedule }}" != "17 5 * * *" ] && [ "${{ github.event.schedule }}" != "47 8 * * *" ]; then
             python run_daily.py --skip-if-done
           else
             python run_daily.py --skip-if-done --allow-partial
